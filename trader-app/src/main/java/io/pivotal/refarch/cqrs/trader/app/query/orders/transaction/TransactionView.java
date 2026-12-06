@@ -21,8 +21,11 @@ import io.pivotal.refarch.cqrs.trader.coreapi.orders.transaction.TransactionStat
 import org.springframework.data.annotation.Id;
 
 import javax.persistence.Entity;
+import javax.persistence.Index;
+import javax.persistence.Table;
 
 @Entity
+@Table(indexes = @Index(name = "idx_transaction_view_portfolio_id", columnList = "portfolioId"))
 public class TransactionView {
 
     @Id

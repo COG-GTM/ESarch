@@ -23,6 +23,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Entity
+@Table(indexes = @Index(name = "idx_portfolio_view_user_id", columnList = "userId"))
 public class PortfolioView {
 
     @Id
