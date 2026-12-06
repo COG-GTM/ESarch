@@ -115,7 +115,7 @@ echo "== 2. Flyway, actuator health and Prometheus"
 for db in enginedb appdb; do
   echo "$db flyway_schema_history: $(mysql_q "$db" 'select concat_ws(" ", version, description, type, success) from flyway_schema_history order by installed_rank' | paste -sd ';')"
 done
-lookup_indexes=$(mysql_q appdb "select count(distinct index_name) from information_schema.statistics where table_schema = database() and index_name in ('idx_portfolio_view_user_id', 'idx_transaction_view_portfolio_id')")
+lookup_indexes=$(mysql_q appdb "select count(*) from information_schema.statistics where table_schema = database() and seq_in_index = 1 and ((table_name = 'portfolio_view' and index_name = 'idx_portfolio_view_user_id' and column_name = 'user_id') or (table_name = 'transaction_view' and index_name = 'idx_transaction_view_portfolio_id' and column_name = 'portfolio_id'))")
 echo "appdb by-user / by-portfolio lookup indexes: ${lookup_indexes:-0} of 2"
 [ "${lookup_indexes:-0}" = 2 ] || { echo "appdb is missing idx_portfolio_view_user_id or idx_transaction_view_portfolio_id (V3)" >&2; exit 1; }
 grep -h "Successfully applied\|Successfully baselined\|Schema .* is up to date" "$LOGS"/*-1.log | sed 's/^.*\] //' | sort -u || true
